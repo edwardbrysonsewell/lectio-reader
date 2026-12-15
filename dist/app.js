@@ -1,7 +1,7 @@
 import {renderLibrary as renderGroupedLibrary,describe} from './library.mjs';
 import {setupReaderControls} from './reader-controls.js';
 import {json,asset,manifest,inventory} from './assets.js';
-import {normalize,candidates,flatten,shardFor,entryLabel,WORD,lookupForms} from './engine.mjs';
+import {normalize,candidates,flatten,shardFor,entryLabel,WORD,lookupForms,lemmaKey} from './engine.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const safeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{toast('Reading place could not be saved. Storage is unavailable.');}};
@@ -45,11 +45,12 @@ async function whitaker(form){
   return found.filter(Boolean).sort((a,b)=>a.rank-b.rank);
  }catch{return [];}
 }
+function commonReadings(found){return found.length?found.filter(w=>w.rank<=found[0].rank+2).slice(0,3):[];}
 function whitakerBlock(found){
  const box=el('section',undefined,'whitaker');box.append(el('p',"Whitaker's Words",'whitaker-title'));
  const item=w=>{const d=el('div',undefined,'whitaker-entry');const h=el('p',undefined,'whitaker-head');h.append(el('strong',w.head),' ',el('span',[w.pos,w.age].filter(Boolean).join(' · '),'whitaker-pos'));d.append(h);
   if(w.parses.some(Boolean))d.append(el('p',w.parses.filter(Boolean).join('; '),'whitaker-parse'));d.append(el('p',w.senses,'whitaker-senses'));return d;};
- const common=found.filter(w=>w.rank<=found[0].rank+2).slice(0,3),rest=found.filter(w=>!common.includes(w));
+ const common=commonReadings(found),rest=found.filter(w=>!common.includes(w));
  common.forEach(w=>box.append(item(w)));
  if(rest.length){const more=el('details');more.append(el('summary',`${rest.length} rarer reading${rest.length===1?'':'s'}`));rest.forEach(w=>more.append(item(w)));box.append(more);}
  return box;
@@ -62,8 +63,10 @@ function sentenceAround(w){const p=w.closest('p');if(!p)return '';let offset=0;c
  let sentence=text.slice(start,end).replace(/\s+/g,' ').trim();if(sentence.length>320)sentence=text.slice(Math.max(0,offset-150),offset+170).replace(/\s+/g,' ').trim();return sentence;}
 async function lookup(word,context=null,alternates=[]){
  const turn=++lookupToken;const dlg=$('wordDialog');dlg.dataset.mode=!word||(dlg.open&&dlg.dataset.mode==='search')?'search':'tap';$('lookupStatus').classList.remove('problem');$('selectedWord').textContent=word;$('lookupInput').value=word;$('definitions').replaceChildren();$('lookupStatus').textContent='Looking up…';show('wordDialog');$('wordDialog').scrollTop=0;document.dispatchEvent(new CustomEvent('lectio:lookup',{detail:{word,context}}));if(!word){$('lookupStatus').textContent='Enter a Latin word or headword. Macrons and u/v variants are accepted.';return;}
- try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json')]);const rows=candidates(word,idx,morph);const quick=whitaker(form);
-  const [results,short]=await Promise.all([Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]}))),quick]);if(turn!==lookupToken)return;
+ try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph,short]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json'),whitaker(form)]);const rows=candidates(word,idx,morph);
+  // The word-form table misses or mislabels some common forms (omnes, multos, suum); Whitaker's usual headwords fill the gap.
+  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of idx[lemmaKey(w.head.split(/[, ]/)[0])]||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
+  const results=await Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]})));if(turn!==lookupToken)return;
   if(!results.length&&!short.length&&alternates.length)return lookup(alternates[0],context,alternates.slice(1));
   if(short.length)$('definitions').append(whitakerBlock(short));document.dispatchEvent(new CustomEvent('lectio:meaning',{detail:{word,meaning:short[0]?{head:short[0].head,pos:short[0].pos,senses:short[0].senses}:null}}));
   $('lookupStatus').textContent=results.length?`${results.length} possible headword${results.length===1?'':'s'}. These are candidates, not contextual parses.`:'No match in the supplied dictionary and word-form data. Try an edited headword.';if(!results.length&&!short.length)$('lookupStatus').classList.add('problem');
