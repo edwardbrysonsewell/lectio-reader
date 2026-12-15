@@ -1,7 +1,7 @@
 import {renderLibrary as renderGroupedLibrary,describe} from './library.mjs';
 import {setupReaderControls} from './reader-controls.js';
 import {json,asset,manifest,inventory} from './assets.js';
-import {normalize,candidates,flatten,shardFor,entryLabel} from './engine.mjs';
+import {normalize,candidates,flatten,shardFor,entryLabel,WORD,lookupForms} from './engine.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const safeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{toast('Reading place could not be saved. Storage is unavailable.');}};
@@ -27,7 +27,7 @@ function renderPage(anchor=0){
  const frag=document.createDocumentFragment();data.pages[page].forEach((text,i)=>{const p=el('p');p.dataset.paragraph=i;
  // Verse lines become blocks with a hanging indent, so a wrapped line never looks like a new verse.
  const verse=text.includes('\n');for(const line of verse?text.split('\n'):[text]){const holder=verse?el('span',undefined,'verse-line'):p;
- for(const part of line.split(/([\p{L}\p{M}]+)/u)){if(/\p{L}/u.test(part)){const w=el('span',part,'word');w.tabIndex=-1;w.setAttribute('role','button');w.setAttribute('aria-label','Look up '+part);holder.append(w);}else if(part)holder.append(document.createTextNode(part));}if(verse)p.append(holder);}frag.append(p);});$('passage').replaceChildren(frag);
+ for(const part of line.split(WORD)){if(/\p{L}/u.test(part)){const w=el('span',part,'word');w.tabIndex=-1;w.setAttribute('role','button');w.setAttribute('aria-label','Look up '+lookupForms(part)[0]);holder.append(w);}else if(part)holder.append(document.createTextNode(part));}if(verse)p.append(holder);}frag.append(p);});$('passage').replaceChildren(frag);
  $('sourceNote').replaceChildren();if(book.source){$('sourceNote').append('Source: ');const a=el('a',book.collection||'The Latin Library');a.href=book.source;a.target='_blank';a.rel='noopener';$('sourceNote').append(a);if(book.editionDescription)$('sourceNote').append(' · '+book.editionDescription);}else $('sourceNote').textContent='Personal text · stored on this device';
  requestAnimationFrame(()=>{if(anchor>0)$('passage').children[Math.min(anchor,$('passage').children.length-1)]?.scrollIntoView({block:'start'});else window.scrollTo(0,0);});
  $('passage').querySelector('.word')?.setAttribute('tabindex','0');$('barPrevious').disabled=page===0;$('barNext').disabled=page===data.pages.length-1;remember(anchor);document.dispatchEvent(new CustomEvent('lectio:page'));
@@ -60,10 +60,11 @@ const phoneSheet=()=>innerWidth<1000&&!matchMedia('(orientation:landscape) and (
 function sentenceAround(w){const p=w.closest('p');if(!p)return '';let offset=0;const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);while(walk.nextNode()){if(w.contains(walk.currentNode))break;offset+=walk.currentNode.textContent.length;}
  const text=p.textContent,start=Math.max(...['.','!','?',';',':'].map(c=>text.lastIndexOf(c,offset-1)))+1;let end=text.length;for(const c of ['.','!','?',';',':']){const i=text.indexOf(c,offset+w.textContent.length);if(i>=0&&i<end)end=i+1;}
  let sentence=text.slice(start,end).replace(/\s+/g,' ').trim();if(sentence.length>320)sentence=text.slice(Math.max(0,offset-150),offset+170).replace(/\s+/g,' ').trim();return sentence;}
-async function lookup(word,context=null){
+async function lookup(word,context=null,alternates=[]){
  const turn=++lookupToken;const dlg=$('wordDialog');dlg.dataset.mode=!word||(dlg.open&&dlg.dataset.mode==='search')?'search':'tap';$('lookupStatus').classList.remove('problem');$('selectedWord').textContent=word;$('lookupInput').value=word;$('definitions').replaceChildren();$('lookupStatus').textContent='Looking up…';show('wordDialog');$('wordDialog').scrollTop=0;document.dispatchEvent(new CustomEvent('lectio:lookup',{detail:{word,context}}));if(!word){$('lookupStatus').textContent='Enter a Latin word or headword. Macrons and u/v variants are accepted.';return;}
  try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json')]);const rows=candidates(word,idx,morph);const quick=whitaker(form);
   const [results,short]=await Promise.all([Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]}))),quick]);if(turn!==lookupToken)return;
+  if(!results.length&&!short.length&&alternates.length)return lookup(alternates[0],context,alternates.slice(1));
   if(short.length)$('definitions').append(whitakerBlock(short));document.dispatchEvent(new CustomEvent('lectio:meaning',{detail:{word,meaning:short[0]?{head:short[0].head,pos:short[0].pos,senses:short[0].senses}:null}}));
   $('lookupStatus').textContent=results.length?`${results.length} possible headword${results.length===1?'':'s'}. These are candidates, not contextual parses.`:'No match in the supplied dictionary and word-form data. Try an edited headword.';if(!results.length&&!short.length)$('lookupStatus').classList.add('problem');
   for(const {head,entry} of results){
@@ -94,9 +95,11 @@ $('bookSearch').oninput=renderLibrary;$('eraFilter').onchange=renderLibrary;for(
 $('previous').onclick=()=>{if(page>0){halt();page--;renderPage();}};$('next').onclick=()=>{if(page<data.pages.length-1){halt();page++;renderPage();}};
 $('barPrevious').onclick=()=>$('previous').click();$('barNext').onclick=()=>$('next').click();
 $('tocButton').onclick=()=>{if(!data)return;$('tocList').replaceChildren();for(let i=0;i<data.pages.length;i++){const b=el('button',String(i+1));b.setAttribute('aria-current',String(i===page));b.onclick=()=>{halt();page=i;renderPage();$('tocDialog').close();};const excerpt=data.pages[i].join(' ').replace(/\s+/g,' ').slice(0,95);const label=data.labels?.[i];b.textContent=label||'Passage '+(i+1);if(label)b.append(el('span',' · '+(i+1),'toc-number'));b.append(el('small',excerpt+'…'));$('tocList').append(b);}show('tocDialog');$('tocList').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});};
-function selectWord(w){document.querySelectorAll('.word.selected').forEach(n=>n.classList.remove('selected'));w.classList.add('selected');lookup(w.textContent,{sentence:sentenceAround(w),paragraph:+w.closest('p')?.dataset.paragraph||0});
+function selectWord(w){document.querySelectorAll('.word.selected').forEach(n=>n.classList.remove('selected'));w.classList.add('selected');const [form,...alternates]=lookupForms(w.textContent);lookup(form,{sentence:sentenceAround(w),paragraph:+w.closest('p')?.dataset.paragraph||0},alternates);
  // Keep the tapped line visible above the half-height sheet on phones.
- if(phoneSheet())requestAnimationFrame(()=>{const top=$('wordDialog').getBoundingClientRect().top,r=w.getBoundingClientRect(),bar=$('topbar')?.getBoundingClientRect().bottom||70;if(r.bottom>top-16||r.top<bar+8)scrollBy({top:r.top-Math.max(bar+24,(top-bar)/2+bar-r.height),behavior:'smooth'});});}
+ if(phoneSheet())requestAnimationFrame(()=>{const top=$('wordDialog').getBoundingClientRect().top,r=w.getBoundingClientRect(),bar=$('topbar')?.getBoundingClientRect().bottom||70;const dy=r.bottom>top-16?r.bottom-(top-16-r.height):r.top<bar+8?r.top-(bar+24):0;if(dy){holdTaps(dy);scrollBy({top:dy,behavior:'smooth'});}});}
+// While the page slides to clear the sheet, words move under the finger: a tap then would open the wrong word.
+let tapsHeldUntil=0;function holdTaps(dy){tapsHeldUntil=Date.now()+Math.min(700,250+Math.abs(dy));addEventListener('scrollend',()=>{tapsHeldUntil=Date.now()+80;},{once:true});}
 // Bottom sheet: drag the top edge up to expand, down to shrink or close; scrolling the entries also expands it.
 {const d=$('wordDialog');let y0=null;const edge=e=>e.target.closest('.heading,.sheet-handle');
  d.addEventListener('touchstart',e=>{y0=edge(e)&&phoneSheet()?e.touches[0].clientY:null;},{passive:true});
@@ -108,7 +111,7 @@ function selectWord(w){document.querySelectorAll('.word.selected').forEach(n=>n.
 {let t0=null;$('passage').addEventListener('touchstart',e=>{t0=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null;},{passive:true});
  $('passage').addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,dy=e.changedTouches[0].clientY-t0.y,dt=Date.now()-t0.t;t0=null;
   if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*0.45&&dt<700&&!getSelection().toString()){const b=$(dx<0?'barNext':'barPrevious');if(!b.disabled)b.click();}},{passive:true});}
-$('passage').onclick=e=>{const w=e.target.closest('.word');if(prefs.lookup!==false&&w&&getSelection().toString().trim().length===0)selectWord(w);};
+$('passage').onclick=e=>{const w=e.target.closest('.word');if(Date.now()<tapsHeldUntil)return;if(prefs.lookup!==false&&w&&getSelection().toString().trim().length===0)selectWord(w);};
 $('passage').onkeydown=e=>{const w=e.target.closest('.word');if(!w||prefs.lookup===false)return;if(['Enter',' '].includes(e.key)){e.preventDefault();selectWord(w);}else if(['ArrowLeft','ArrowRight'].includes(e.key)){const words=[...$('passage').querySelectorAll('.word')],i=words.indexOf(w),next=words[i+(e.key==='ArrowRight'?1:-1)];if(next){e.preventDefault();w.tabIndex=-1;next.tabIndex=0;next.focus();}}};
 $('lookupForm').onsubmit=e=>{e.preventDefault();lookup($('lookupInput').value.trim());};$('wordDialog').addEventListener('close',()=>{lookupToken++;if($('wordDialog').contains(document.activeElement))document.activeElement.blur();document.querySelectorAll('.word.selected').forEach(n=>n.classList.remove('selected'));});
 $('fontSize').oninput=()=>{prefs.size=Number($('fontSize').value);applyPrefs();};$('autoSize').onclick=()=>{prefs.size=null;applyPrefs();};

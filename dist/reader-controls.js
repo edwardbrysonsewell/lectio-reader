@@ -1,4 +1,4 @@
-import {normalize} from './engine.mjs';
+import {normalize,WORD,lookupForms} from './engine.mjs';
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const label=(id,text)=>{($(id).querySelector('.label')||$(id)).textContent=text;};
@@ -14,7 +14,7 @@ export function setupReaderControls(api){
  function bookmark(){const p=point();if(!p)return;const i=bookmarks.findIndex(b=>b.bookId===p.bookId&&b.page===p.page&&b.anchor===p.anchor);const next=[...bookmarks];if(i>=0)next.splice(i,1);else next.unshift({...p,id:crypto.randomUUID(),excerpt:api.state().data.pages[p.page][p.anchor]?.slice(0,180)||'',note:''});if(store('bookmarks',next)){bookmarks=next;api.toast(i>=0?'Bookmark removed.':'Reading place bookmarked.');update();}}
  $('bookmarkButton').onclick=bookmark;$('favoriteButton').onclick=()=>{const id=api.state().book?.id;if(!id)return;const next=favorites.includes(id)?favorites.filter(x=>x!==id):[id,...favorites];if(store('favorites',next)){favorites=next;update();}};
  function meaningLine(m){const d=node('p',undefined,'saved-meaning');d.append(node('strong',m.head),' ',node('span',m.pos||'','whitaker-pos'),node('br'),m.senses);return d;}
- function sentenceWith(sentence,word){const d=node('p',undefined,'saved-excerpt'),key=normalize(word),parts=sentence.split(/([\p{L}\p{M}]+)/u);let marked=false;for(const part of parts){if(!marked&&normalize(part)===key){d.append(node('mark',part));marked=true;}else d.append(part);}return d;}
+ function sentenceWith(sentence,word){const d=node('p',undefined,'saved-excerpt'),key=normalize(word),parts=sentence.split(WORD);let marked=false;for(const part of parts){if(!marked&&/\p{L}/u.test(part)&&lookupForms(part).some(f=>normalize(f)===key)){d.append(node('mark',part));marked=true;}else d.append(part);}return d;}
  // Flashcards: Latin word in its sentence; reveal Whitaker's meaning; "Again" returns it to this session, "Got it" spaces it out (1, 3, 7, 16, 35 days).
  function review(queue){const list=$('savedList'),DAYS=[0,1,3,7,16,35];let seen=0,known=0;queue=queue.sort((a,b)=>(a.due||0)-(b.due||0));
   const card=async()=>{list.replaceChildren();if(!queue.length){$('savedCount').textContent='Review finished';list.append(node('p',`${seen} card${seen===1?'':'s'} reviewed, ${known} known.`,'review-done'));const back=node('button','Back to saved words');back.onclick=renderSaved;list.append(back);return;}

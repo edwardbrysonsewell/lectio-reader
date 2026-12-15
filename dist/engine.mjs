@@ -19,3 +19,15 @@ export function entryLabel(entry){
  if(/^V\.\s*n\./i.test(opening))return 'Intransitive verb';
  return '';
 }
+
+// One tappable word, kept whole across editors' brackets inside it:
+// prae⟨si⟩dio, leg<a>nt, obl[itus], qui[20]dem.
+export const WORD=/((?:[⟨<\[]*[\p{L}\p{M}]+[⟩>\]]*(?:\[\d+\](?=\p{L}))?)+)/u;
+// Forms to look up for a tapped word, best first: brackets dropped with their
+// letters kept (supplements, restorations), then square-bracket letters removed
+// (an editor's deletion). Section numbers inside a word are always dropped.
+export function lookupForms(text){
+ const t=text.replace(/\[\d+\]/g,'');const keep=t.replace(/[⟨⟩<>\[\]]/g,'');
+ const cut=t.replace(/\[[^\]]*\]/g,'').replace(/[⟨⟩<>\[\]]/g,'');
+ return [...new Set([keep,cut])].filter(f=>/\p{L}/u.test(f));
+}
