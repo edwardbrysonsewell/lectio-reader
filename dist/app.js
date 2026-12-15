@@ -42,10 +42,12 @@ const dictionaryCache=new Map();
 async function whitaker(form){
  try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=forms[form]||[];
   const found=await Promise.all(rows.map(async([id,...ps])=>{const e=(await dictionaryJSON('whitaker/entries-'+Math.floor(id/4000)+'.json'))[id];return e&&{head:e[0],pos:e[1],age:e[2],senses:e[3],rank:e[4],parses:ps.map(i=>parses[i]).filter(Boolean)};}));
-  return found.filter(Boolean).sort((a,b)=>a.rank-b.rank);
+  // Readings are stored most likely first for each form (scripts/rank-whitaker.py).
+  return found.filter(Boolean);
  }catch{return [];}
 }
-function commonReadings(found){return found.length?found.filter(w=>w.rank<=found[0].rank+2).slice(0,3):[];}
+// Up to three usual readings, one per headword, so near-duplicate entries (quis, quid ×3) never crowd out quam or quo.
+function commonReadings(found){if(!found.length)return [];const heads=new Set();return found.filter(w=>w.rank<=found[0].rank+2).filter(w=>!heads.has(w.head)&&heads.add(w.head)).slice(0,3);}
 function whitakerBlock(found){
  const box=el('section',undefined,'whitaker');box.append(el('p',"Whitaker's Words",'whitaker-title'));
  const item=w=>{const d=el('div',undefined,'whitaker-entry');const h=el('p',undefined,'whitaker-head');h.append(el('strong',w.head),' ',el('span',[w.pos,w.age].filter(Boolean).join(' · '),'whitaker-pos'));d.append(h);
@@ -66,6 +68,8 @@ async function lookup(word,context=null,alternates=[]){
  try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph,short]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json'),whitaker(form)]);const rows=candidates(word,idx,morph);
   // The word-form table misses or mislabels some common forms (omnes, multos, suum); Whitaker's usual headwords fill the gap.
   const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of idx[lemmaKey(w.head.split(/[, ]/)[0])]||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
+  // Lewis & Short entries follow the order of Whitaker's readings (most likely first); the rest keep their order.
+  const place=new Map();short.forEach((w,i)=>{const k=lemmaKey(w.head.split(/[, ]/)[0]);if(!place.has(k))place.set(k,i);});rows.sort((a,b)=>(place.get(lemmaKey(a[2]))??1e9)-(place.get(lemmaKey(b[2]))??1e9));
   const results=await Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]})));if(turn!==lookupToken)return;
   if(!results.length&&!short.length&&alternates.length)return lookup(alternates[0],context,alternates.slice(1));
   if(short.length)$('definitions').append(whitakerBlock(short));document.dispatchEvent(new CustomEvent('lectio:meaning',{detail:{word,meaning:short[0]?{head:short[0].head,pos:short[0].pos,senses:short[0].senses}:null}}));
