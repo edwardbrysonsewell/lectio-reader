@@ -19,6 +19,10 @@ function db(){return dbPromise??=new Promise((resolve,reject)=>{const r=indexedD
 async function personalOp(mode,action){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('texts',mode),r=action(t.objectStore('texts'));t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Import was not saved.'));});}
 const allBooks=()=>[...catalogue,...personal];
 function renderLibrary(){renderGroupedLibrary({$,el,allBooks,positions,isFavorite:id=>controls.isFavorite(id),openBook,fail});}
+// Phones: filters fold away behind one button so the books show first; the button counts the filters in use.
+function filterLabel(){const n=['eraFilter','authorFilter','shelfFilter'].filter(id=>$(id).value!=='all').length;$('filterToggle').textContent=($('libraryDialog').classList.contains('filters-open')?'Hide filters':'Filters')+(n?` · ${n} on`:'');}
+$('filterToggle').onclick=()=>{const d=$('libraryDialog');d.classList.toggle('filters-open');$('filterToggle').setAttribute('aria-expanded',String(d.classList.contains('filters-open')));filterLabel();};
+new MutationObserver(filterLabel).observe($('bookList'),{childList:true});
 function visibleParagraph(){return [...$('passage').children].findIndex(p=>p.getBoundingClientRect().bottom>Math.min(100,innerHeight/4));}
 function remember(anchor=visibleParagraph()){if(book){positions[book.id]={page,anchor:Math.max(0,anchor),updated:Date.now()};save('lectio.positions',positions);save('lectio.last',book.id);const before=data.pages.slice(0,page).reduce((n,p)=>n+p.length,0),total=data.pages.reduce((n,p)=>n+p.length,0);const atEnd=page===data.pages.length-1&&scrollY+innerHeight>=document.documentElement.scrollHeight-12;const pct=atEnd?100:Math.round((before+Math.max(0,anchor))/total*100);$('progressText').textContent=pct+'%';$('bookProgress').value=pct;}}
 function renderPage(anchor=0){
