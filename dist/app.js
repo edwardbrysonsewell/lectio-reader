@@ -39,16 +39,23 @@ async function openBook(id){
 }
 const dictionaryCache=new Map();
 // Whitaker's Words: short definitions and parses precomputed per word form (scripts/build-whitaker.py).
+const SPELLED_OUT={memento:[['memini'],'imperative'],mementote:[['memini'],'imperative, plural'],huiusmodi:[['huius','modi']]};
 async function whitaker(form){
  try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=own(forms,form)||[];
   // A form the table lacks with -que/-ne/-ve on it (ultimosque): read the word without it.
   const bare=form.match(/^(.{2,}?)(que|ne|ue)$/);if(!rows.length&&bare)return whitaker(bare[1]);
+  // quendam, quorundam: Whitaker's table spells them quemdam, quorumdam.
+  const nm=form.replace(/n(d[ae]m)$/,'m$1');if(!rows.length&&nm!==form)return whitaker(nm);
+  // Common words the table lacks: read them through their parts or their verb.
+  if(!rows.length&&Object.hasOwn(SPELLED_OUT,form)){const [parts,parse]=SPELLED_OUT[form];return (await Promise.all(parts.map(whitaker))).flat().map(w=>parse?{...w,parses:[parse]}:w);}
   const found=await Promise.all(rows.map(async([id,...ps])=>{const e=(await dictionaryJSON('whitaker/entries-'+Math.floor(id/4000)+'.json'))[id];return e&&{head:e[0],pos:e[1],age:e[2],senses:e[3],rank:e[4],parses:ps.map(i=>parses[i]).filter(Boolean)};}));
   // Readings are stored most likely first for each form (scripts/rank-whitaker.py).
   return found.filter(Boolean);
  }catch{return [];}
 }
 // Up to three usual readings, one per headword, so near-duplicate entries (quis, quid ×3) never crowd out quam or quo.
+// Whitaker's dictionary word (its first real word: '—, memini' gives memini).
+const headKey=head=>lemmaKey(head.split(/[, ]+/).find(x=>/\p{L}/u.test(x))||head);
 function commonReadings(found){if(!found.length)return [];const heads=new Set();return found.filter(w=>w.rank<=found[0].rank+2).filter(w=>!heads.has(w.head)&&heads.add(w.head)).slice(0,3);}
 function whitakerBlock(found){
  const box=el('section',undefined,'whitaker');box.append(el('p',"Whitaker's Words",'whitaker-title'));
@@ -69,9 +76,9 @@ async function lookup(word,context=null,alternates=[]){
  const turn=++lookupToken;const dlg=$('wordDialog');dlg.dataset.mode=!word||(dlg.open&&dlg.dataset.mode==='search')?'search':'tap';$('lookupStatus').classList.remove('problem');$('selectedWord').textContent=word;$('lookupInput').value=word;$('definitions').replaceChildren();$('lookupStatus').textContent='Looking up…';show('wordDialog');$('wordDialog').scrollTop=0;document.dispatchEvent(new CustomEvent('lectio:lookup',{detail:{word,context}}));if(!word){$('lookupStatus').textContent='Enter a Latin word or headword. Macrons and u/v variants are accepted.';return;}
  try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph,short]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json'),whitaker(form)]);const rows=candidates(word,idx,morph);
   // The word-form table misses or mislabels some common forms (omnes, multos, suum); Whitaker's usual headwords fill the gap.
-  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of own(idx,lemmaKey(w.head.split(/[, ]/)[0]))||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
+  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of own(idx,headKey(w.head))||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
   // Lewis & Short entries follow the order of Whitaker's readings (most likely first); the rest keep their order.
-  const place=new Map();short.forEach((w,i)=>{const k=lemmaKey(w.head.split(/[, ]/)[0]);if(!place.has(k))place.set(k,i);});rows.sort((a,b)=>(place.get(lemmaKey(a[2]))??1e9)-(place.get(lemmaKey(b[2]))??1e9));
+  const place=new Map();short.forEach((w,i)=>{const k=headKey(w.head);if(!place.has(k))place.set(k,i);});rows.sort((a,b)=>(place.get(lemmaKey(a[2]))??1e9)-(place.get(lemmaKey(b[2]))??1e9));
   const results=await Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]})));if(turn!==lookupToken)return;
   if(!results.length&&!short.length&&alternates.length)return lookup(alternates[0],context,alternates.slice(1));
   if(short.length)$('definitions').append(whitakerBlock(short));document.dispatchEvent(new CustomEvent('lectio:meaning',{detail:{word,meaning:short[0]?{head:short[0].head,pos:short[0].pos,senses:short[0].senses}:null}}));
