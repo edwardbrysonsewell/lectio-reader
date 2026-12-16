@@ -39,13 +39,21 @@ async function openBook(id){
 }
 const dictionaryCache=new Map();
 // Whitaker's Words: short definitions and parses precomputed per word form (scripts/build-whitaker.py).
+// Spellings Whitaker's table may hold instead: prefixes written assimilated or not (adl-/all-, inr-/irr-),
+// m/n before -dam/-dem (quendam/quemdam), and full perfects for shortened ones (noram/noueram, norunt/nouerunt).
+const PREFIX=[['adl','all'],['adr','arr'],['adf','aff'],['adg','agg'],['adp','app'],['adc','acc'],['adt','att'],['ads','ass'],['inl','ill'],['inr','irr'],['inm','imm'],['inp','imp'],['inb','imb'],['conl','coll'],['conr','corr'],['conm','comm'],['conp','comp'],['conb','comb'],['subf','suff'],['subp','supp'],['subc','succ'],['subg','sugg'],['obp','opp'],['obf','off'],['obc','occ']];
+function spellings(f){const out=new Set();for(const [a,b] of PREFIX){if(f.startsWith(a))out.add(b+f.slice(a.length));if(f.startsWith(b))out.add(a+f.slice(b.length));}
+ out.add(f.replace(/n(d[ae]m)$/,'m$1'));
+ const m=f.match(/^(.+[aeo])(ram|ras|rat|ramus|ratis|rant|rim|ris|rit|rimus|ritis|rint|runt|ro|ris|rit)$/);if(m)out.add(m[1]+'ue'+m[2]);
+ const n=f.match(/^(.+[aeo])(sse|ssem|sses|sset|ssemus|ssetis|ssent|sti|stis)$/);if(n)out.add(n[1]+'ui'+n[2]);
+ out.delete(f);return [...out];}
 const SPELLED_OUT={memento:[['memini'],'imperative'],mementote:[['memini'],'imperative, plural'],huiusmodi:[['huius','modi']]};
-async function whitaker(form){
+async function whitaker(form,variant=false){
  try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=own(forms,form)||[];
   // A form the table lacks with -que/-ne/-ve on it (ultimosque): read the word without it.
   const bare=form.match(/^(.{2,}?)(que|ne|ue)$/);if(!rows.length&&bare)return whitaker(bare[1]);
-  // quendam, quorundam: Whitaker's table spells them quemdam, quorumdam.
-  const nm=form.replace(/n(d[ae]m)$/,'m$1');if(!rows.length&&nm!==form)return whitaker(nm);
+  // Other spellings of the same word: quendam/quemdam, adlicere/allicere, noram/noueram.
+  if(!rows.length&&!variant)for(const v of spellings(form)){const r=await whitaker(v,true);if(r.length)return r;}
   // Common words the table lacks: read them through their parts or their verb.
   if(!rows.length&&Object.hasOwn(SPELLED_OUT,form)){const [parts,parse]=SPELLED_OUT[form];return (await Promise.all(parts.map(whitaker))).flat().map(w=>parse?{...w,parses:[parse]}:w);}
   const found=await Promise.all(rows.map(async([id,...ps])=>{const e=(await dictionaryJSON('whitaker/entries-'+Math.floor(id/4000)+'.json'))[id];return e&&{head:e[0],pos:e[1],age:e[2],senses:e[3],rank:e[4],parses:ps.map(i=>parses[i]).filter(Boolean)};}));
@@ -76,7 +84,7 @@ async function lookup(word,context=null,alternates=[]){
  const turn=++lookupToken;const dlg=$('wordDialog');dlg.dataset.mode=!word||(dlg.open&&dlg.dataset.mode==='search')?'search':'tap';$('lookupStatus').classList.remove('problem');$('selectedWord').textContent=word;$('lookupInput').value=word;$('definitions').replaceChildren();$('lookupStatus').textContent='Looking up…';show('wordDialog');$('wordDialog').scrollTop=0;document.dispatchEvent(new CustomEvent('lectio:lookup',{detail:{word,context}}));if(!word){$('lookupStatus').textContent='Enter a Latin word or headword. Macrons and u/v variants are accepted.';return;}
  try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph,short]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json'),whitaker(form)]);const rows=candidates(word,idx,morph);
   // The word-form table misses or mislabels some common forms (omnes, multos, suum); Whitaker's usual headwords fill the gap.
-  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of own(idx,headKey(w.head))||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
+  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const key of [headKey(w.head),...spellings(headKey(w.head))])for(const row of own(idx,key)||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
   // Lewis & Short entries follow the order of Whitaker's readings (most likely first); the rest keep their order.
   const place=new Map();short.forEach((w,i)=>{const k=headKey(w.head);if(!place.has(k))place.set(k,i);});rows.sort((a,b)=>(place.get(lemmaKey(a[2]))??1e9)-(place.get(lemmaKey(b[2]))??1e9));
   const results=await Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]})));if(turn!==lookupToken)return;
