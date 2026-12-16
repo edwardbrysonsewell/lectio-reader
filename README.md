@@ -18,7 +18,7 @@ GitHub Pages deploys `dist/` through the included workflow. Configure Pages to u
 
 The raw archives live in `sources/` (not in Git; copies of the originals preserved in `~/Downloads/LatinReader/sources`).
 
-- `python3 scripts/import-perseus.py` — re-converts the 345 Perseus editions to reading text (no apparatus, verse lines kept, book/line passage labels).
+- `python3 scripts/import-perseus.py` — re-converts the 345 Perseus editions to reading text (no apparatus, verse lines kept, book/line passage labels). **Do not re-run it:** the finished editions carry hand corrections made after the import (479 as of 2026-12-15) and a re-import overwrites them all. Fix texts in place instead. The script refuses to run without `--overwrite-hand-corrections`.
 - `python3 scripts/typo-scan.py` — finds transcription errors in the Latin Library texts; writes `work/typo-candidates.tsv` and changes nothing.
 - `python3 scripts/apply-typo-fixes.py` — applies only the corrections backed by an aligned Perseus edition and appends each change to `corrections/latin-library-edition-fixes.tsv`.
 - `python3 scripts/rank-whitaker.py` — after any rebuild of `dist/whitaker/`: orders each form's Whitaker readings most likely first, using the treebanks in `sources/treebanks/` (download notes at the top of the script).

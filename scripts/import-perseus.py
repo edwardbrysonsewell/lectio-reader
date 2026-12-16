@@ -13,7 +13,16 @@ import io, json, re, sys, tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-ARCHIVE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "sources/perseus-canonical.tar.gz"
+# The finished editions in dist/texts carry hand corrections made after this import
+# (479 counted on 2026-12-15, e.g. cum/eum scanning fixes). A full re-import
+# overwrites them all, so it runs only when asked for by name.
+FORCE = "--overwrite-hand-corrections"
+if FORCE not in sys.argv:
+    sys.exit("Refusing to run: re-importing overwrites hand corrections in the 345 Perseus "
+             "editions (479 as of 2026-12-15). Fix texts in place instead, or pass " + FORCE +
+             " and re-apply the corrections afterwards.")
+ARGS = [a for a in sys.argv[1:] if a != FORCE]
+ARCHIVE = Path(ARGS[0]) if ARGS else ROOT / "sources/perseus-canonical.tar.gz"
 COLLECTION = "Perseus Digital Library"
 LB = " "  # internal line-break marker, turned into "\n" at the end
 DIVS = {"div", "div1", "div2", "div3", "div4", "div5"}
