@@ -60,7 +60,28 @@ def inline(e):
         return LB + inner.strip() + LB
     return inner
 
+CYRILLIC_LOOKALIKE = str.maketrans('пеасорхуі', 'neacopxyi')
+
+def demojibake(s):
+    """Some Perseus files carry UTF-8 that was once misread as Latin-1 (Greek in
+    Tertullian appears as "Î\x9dÎ\x9f..."): re-decode such runs. A run that is not
+    valid UTF-8 that way (a lone ë or æ) is left alone."""
+    def fix(m):
+        try:
+            out = m.group().encode("latin-1").decode("utf-8")
+        except UnicodeError:
+            return m.group()
+        # Accept only Greek letters, Greek accents or Latin-1 letters (poÃ«tas → poëtas);
+        # other results mean different damage (Kepler's symbol-font Greek), left alone.
+        # Latin typed with Cyrillic look-alikes (пес for nec) goes back to Latin letters.
+        out = out.translate(CYRILLIC_LOOKALIKE)
+        ok = all("\u0386" <= c <= "\u03ce" or "\u1f00" <= c <= "\u1fff" or "\u0300" <= c <= "\u036f"
+                 or "\u00a0" <= c <= "\u017f" or "\u2010" <= c <= "\u2027" or c.isascii() for c in out)
+        return out if ok else m.group()
+    return re.sub(r"[\u00c2-\u00f4][\u0080-\u00bf]+(?:[\u00c2-\u00f4]?[\u0080-\u00bf]+)*", fix, s)
+
 def finish(s):
+    s = demojibake(s)
     lines = [re.sub(r" +", " ", x).strip() for x in s.split(LB)]
     s = "\n".join(x for x in lines if x)
     s = re.sub(r" +([,.;:!?])", r"\1", s)
