@@ -136,8 +136,13 @@ function splitPair(w){const line=w.closest('.verse-line');if(!line)return null;c
 async function lookupTapped(w,context){const [form,...alternates]=lookupForms(w.textContent);const pair=splitPair(w);
  if(pair){const [a,b]=pair.map(x=>lookupForms(x.textContent)[0]);const whole=normalize(a+b),stem=whole.replace(/(que|ne|ve|ue)$/,'');if((await whitaker(whole)).length||(stem!==whole&&(await whitaker(stem)).length)){pair.forEach(x=>x.classList.add('selected'));return lookup(a+b,context,[form,...alternates]);}}
  return lookup(form,context,alternates);}
+// Side-panel layouts (landscape phone, iPad, desktop) narrow the text when the panel opens or closes;
+// the tapped word is brought back into view once the text has re-flowed.
+const afterReflow=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
+function keepInView(w){if(!w.isConnected)return;const r=w.getBoundingClientRect(),bar=$('topbar')?.getBoundingClientRect().bottom||70,foot=document.querySelector('footer')?.getBoundingClientRect().top||innerHeight;if(r.top<bar+8||r.bottom>foot-8)w.scrollIntoView({block:'center'});}
 function selectWord(w){document.querySelectorAll('.word.selected').forEach(n=>n.classList.remove('selected'));w.classList.add('selected');lookupTapped(w,{sentence:sentenceAround(w),paragraph:+w.closest('p')?.dataset.paragraph||0});
  // Keep the tapped line visible above the half-height sheet on phones.
+ if(!phoneSheet())afterReflow(()=>keepInView(w));
  if(phoneSheet())requestAnimationFrame(()=>{const top=$('wordDialog').getBoundingClientRect().top,r=w.getBoundingClientRect(),bar=$('topbar')?.getBoundingClientRect().bottom||70;const dy=r.bottom>top-16?r.bottom-(top-16-r.height):r.top<bar+8?r.top-(bar+24):0;if(dy){holdTaps(dy);scrollBy({top:dy,behavior:'smooth'});}});}
 // While the page slides to clear the sheet, words move under the finger: a tap then would open the wrong word.
 let tapsHeldUntil=0;function holdTaps(dy){tapsHeldUntil=Date.now()+Math.min(700,250+Math.abs(dy));addEventListener('scrollend',()=>{tapsHeldUntil=Date.now()+80;},{once:true});}
@@ -147,7 +152,7 @@ let tapsHeldUntil=0;function holdTaps(dy){tapsHeldUntil=Date.now()+Math.min(700,
  d.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-30)d.classList.add('expanded');else if(dy>40){if(d.classList.contains('expanded'))d.classList.remove('expanded');else d.close();}},{passive:true});
  d.addEventListener('scroll',()=>{if(phoneSheet()&&d.scrollTop>40)d.classList.add('expanded');},{passive:true});
  const handle=el('button',undefined,'sheet-handle');handle.type='button';handle.setAttribute('aria-label','Expand or shrink definition');handle.onclick=()=>d.classList.toggle('expanded');d.querySelector('.heading').prepend(handle);
- d.addEventListener('close',()=>{d.classList.remove('expanded');document.body.classList.remove('sheet-open');});}
+ d.addEventListener('close',()=>{const w=document.querySelector('.word.selected');d.classList.remove('expanded');document.body.classList.remove('sheet-open');if(w&&!phoneSheet())afterReflow(()=>keepInView(w));});}
 // Swipe left or right across the text to change passage.
 {let t0=null;$('passage').addEventListener('touchstart',e=>{t0=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null;},{passive:true});
  $('passage').addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,dy=e.changedTouches[0].clientY-t0.y,dt=Date.now()-t0.t;t0=null;

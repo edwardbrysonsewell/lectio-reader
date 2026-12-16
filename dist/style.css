@@ -91,3 +91,7 @@ kbd{font:12px/1 -apple-system,sans-serif;display:inline-block;min-width:24px;tex
  #libraryDialog:not(.filters-open) #eraFilter,#libraryDialog:not(.filters-open) .collection-summary,#libraryDialog:not(.filters-open) .library-filters{display:none}
  .library-filters{grid-template-columns:1fr 1fr}.library-filters label:first-child{grid-column:1/-1}
 }
+
+/* Toasts sit above the word sheet instead of over the definition. */
+@media(max-width:999px){body.sheet-open #toast{bottom:calc(46dvh + 24px)}}
+@media(max-width:999px) and (orientation:landscape) and (max-height:520px){body.sheet-open #toast{bottom:24px;left:25%}}
