@@ -5365,3 +5365,192 @@ caesar--bellafr	8	6	22	excercitus	exercitus	context review (no edition available
 caesar--hisp	2	1	180	fecundidatem	fecunditatem	context review (no edition available)	manual-review
 caesar--hisp	4	2	658	sub sidio	subsidio	context review (no edition available)	join
 caesar--hisp	4	4	882	civi tates	civitates	context review (no edition available)	join
+tacitus--tac.ann2	3	4	7	Pro\x00\x00\x00\x00\x00\x00\x05\x00atus	Proximo senatus	perseus--phi1351.phi005.perseus-lat1	replace
+tacitus--tac.ann2	7	0	334	Pa\x00\x00\x00\x00\x00\x00\x03\x00ue	Parthorumque	perseus--phi1351.phi005.perseus-lat1	replace
+tacitus--tac.ann16	2	2	104	Thrasea \x00\x00\x00\x00\x00\x00\x03\xa5 Barea	Thrasea Paeto et Barea	perseus--phi1351.phi005.perseus-lat1	replace
+tacitus--tac.ann11	2	5	143	R\x00\x00\x00\x00\x00omanam	Romanam	perseus--phi1351.phi005.perseus-lat1	replace
+cicero--tusc1	3	1	571	n\x1b(I!\x1b(Bkuia	nekuia	perseus--phi0474.phi049.perseus-lat2	replace
+cicero--tusc1	3	1	611	nekuomante\x1b(I]\x1b(Ba	nekuomanteia	perseus--phi0474.phi049.perseus-lat2	replace
+cicero--tusc1	3	4	258	k\x1b(I!\x1b(Bntron	kentron	perseus--phi0474.phi049.perseus-lat2	replace
+livy--liv.per22	0	3	519	Fabio Max \x05\xc6rimine	Fabio Maximo discrimine	context review (no edition available)	manual-review
+petrarch.ep1	0	6	1311	partes \x00\x00\x00\x00\x00\x00\u2260, ita	partes …, ita	context review: source damaged, words lost; gap marked	manual-review
+gregdecretals1	48	0	3774	189 chars with interleaved nulls	cae, et propheticae, evangelicae, apostolicae et canonicae, …	encoding repair	encoding
+gregdecretals1	48	0	3450	323 chars with interleaved nulls	ia contempletur, per experientiam videns praeterita, et futu…	encoding repair	encoding
+janus2	0	0	15	24 chars with interleaved nulls	EPITHALAMIUM…	encoding repair	encoding
+janus2	0	1	193	62 chars with interleaved nulls	 Hora suauiolis, parique magnis…	encoding repair	encoding
+janus2	0	1	68	125 chars with interleaved nulls	 Hora blanditiis, lepore, risu, Hora deliciis, iocis, susurr…	encoding repair	encoding
+janus2	0	1	1	67 chars with interleaved nulls	[1] Hora suauicula, et uoluptuosa,…	encoding repair	encoding
+janus2	0	1	0	\x00	(removed)	encoding repair	encoding
+janus2	0	2	269	66 chars with interleaved nulls	 Curis gaudia delicata iniscens, …	encoding repair	encoding
+janus2	0	2	78	191 chars with interleaved nulls	 Hora qua poterat beatiorem Nec Gnydi Dea sancta polliceri; …	encoding repair	encoding
+janus2	0	2	1	77 chars with interleaved nulls	[5] Cum Diis et Ioue transigenda forte;…	encoding repair	encoding
+janus2	0	2	0	\x00	(removed)	encoding repair	encoding
+janus2	0	3	261	62 chars with interleaved nulls	 Inuoluit cupidis uiri lacertis…	encoding repair	encoding
+janus2	0	3	202	59 chars with interleaved nulls	 Raptas e gremio tenace matrum…	encoding repair	encoding
+janus2	0	3	137	65 chars with interleaved nulls	 Nec qui floridulas Hymen puellas…	encoding repair	encoding
+janus2	0	3	70	67 chars with interleaved nulls	 Magni pronuba nec soror Tonantis;…	encoding repair	encoding
+janus2	0	3	1	69 chars with interleaved nulls	[10] Penna splendidus aurea Cupido;…	encoding repair	encoding
+janus2	0	3	0	\x00	(removed)	encoding repair	encoding
+janus2	0	4	259	72 chars with interleaved nulls	 Iam nunc in geminis quiescet ulnis,…	encoding repair	encoding
+janus2	0	4	194	65 chars with interleaved nulls	! Felix sponse, cul cupita flamma…	encoding repair	encoding
+janus2	0	4	135	59 chars with interleaved nulls	 O felix iuuenis, puella felix…	encoding repair	encoding
+janus2	0	4	68	67 chars with interleaved nulls	 Aduecta est, serie rotante caeli.…	encoding repair	encoding
+janus2	0	4	1	67 chars with interleaved nulls	[15] Rupis incola floriger canorx,…	encoding repair	encoding
+janus2	0	4	0	\x00	(removed)	encoding repair	encoding
+janus2	0	5	199	132 chars with interleaved nulls	 Sancto uertice procreata Pallas, Si iunctae statuant adire …	encoding repair	encoding
+janus2	0	5	136	63 chars with interleaved nulls	 Et quae casside Martia refulget…	encoding repair	encoding
+janus2	0	5	1	135 chars with interleaved nulls	[20] Puella aetheria beata forma, Qualem magna Venus, uelitq…	encoding repair	encoding
+janus2	0	5	0	\x00	(removed)	encoding repair	encoding
+janus2	0	6	155	185 chars with interleaved nulls	 Quouis iudicio superba malum Victrix aureolum reportet astr…	encoding repair	encoding
+janus2	0	6	70	85 chars with interleaved nulls	 Qua spectanda uel haec, uel húc, uel illa,…	encoding repair	encoding
+janus2	0	6	1	69 chars with interleaved nulls	[25] Umbrosas iterum uirentis Idae,…	encoding repair	encoding
+janus2	0	6	173	\x00	(removed)	encoding repair	encoding
+janus2	0	6	0	\x00	(removed)	encoding repair	encoding
+janus2	0	7	261	64 chars with interleaved nulls	 Istis qui roseis tuis labellis,…	encoding repair	encoding
+janus2	0	7	202	59 chars with interleaved nulls	 Insigni iuuenis uenustus ore,…	encoding repair	encoding
+janus2	0	7	133	69 chars with interleaved nulls	 Stringet colla tenacibus lacertis,…	encoding repair	encoding
+janus2	0	7	72	61 chars with interleaved nulls	 Affusus modo lectulo in beato,…	encoding repair	encoding
+janus2	0	7	1	71 chars with interleaved nulls	[30] Felix sponsa, cui cupitus ardor…	encoding repair	encoding
+janus2	0	7	0	\x00	(removed)	encoding repair	encoding
+janus2	0	8	261	82 chars with interleaved nulls	 Lentumque increpat usque et usque solem,…	encoding repair	encoding
+janus2	0	8	200	61 chars with interleaved nulls	 Iampridem tacito uoratur igni,…	encoding repair	encoding
+janus2	0	8	137	63 chars with interleaved nulls	 Isto lumine qui loquace uictus,…	encoding repair	encoding
+janus2	0	8	72	65 chars with interleaved nulls	 Isto qui rutilante crine tactus,…	encoding repair	encoding
+janus2	0	8	1	71 chars with interleaved nulls	[35] Istis qui niueis tuis papillis,…	encoding repair	encoding
+janus2	0	8	0	\x00	(removed)	encoding repair	encoding
+janus2	0	9	288	62 chars with interleaved nulls	 Tempus accelerat suaue : mitis…	encoding repair	encoding
+janus2	0	9	221	67 chars with interleaved nulls	 Et suspiria mitte, mitte questus,…	encoding repair	encoding
+janus2	0	9	88	133 chars with interleaved nulls	 O felix iuuenis, puella felix I Votis feruide sponse, parce…	encoding repair	encoding
+janus2	0	9	1	87 chars with interleaved nulls	[40] Tardamque inuocat usque et usque lunam.…	encoding repair	encoding
+janus2	0	9	0	\x00	(removed)	encoding repair	encoding
+janus2	0	10	251	68 chars with interleaved nulls	 Et quo gratior haud relucet ignis…	encoding repair	encoding
+janus2	0	10	192	59 chars with interleaved nulls	 Cedit noctiuag˙ locum Sorori.…	encoding repair	encoding
+janus2	0	10	135	57 chars with interleaved nulls	 Seque gurgite perluens Ibero…	encoding repair	encoding
+janus2	0	10	70	65 chars with interleaved nulls	 Condit Cynthius ora, condit ora,…	encoding repair	encoding
+janus2	0	10	1	69 chars with interleaved nulls	[45] Exaudit gemitus Venus suorum ;…	encoding repair	encoding
+janus2	0	10	0	\x00	(removed)	encoding repair	encoding
+janus2	0	11	198	126 chars with interleaved nulls	 O felix iuuenis, puella felix Iam uirgo thalamum subibit, u…	encoding repair	encoding
+janus2	0	11	133	65 chars with interleaved nulls	 Ductor Hesperus aureae cateruie.…	encoding repair	encoding
+janus2	0	11	70	63 chars with interleaved nulls	 Producit caput, emicatque caelo…	encoding repair	encoding
+janus2	0	11	1	69 chars with interleaved nulls	[50] Coniunctis animis amore dulci,…	encoding repair	encoding
+janus2	0	11	0	\x00	(removed)	encoding repair	encoding
+janus2	0	12	255	68 chars with interleaved nulls	 Forsan et lacrymis genx madebunt,…	encoding repair	encoding
+janus2	0	12	198	57 chars with interleaved nulls	 Perfusa ingenuo rubore malas…	encoding repair	encoding
+janus2	0	12	133	65 chars with interleaved nulls	 Aduentum cupiet tuum, tremetque,…	encoding repair	encoding
+janus2	0	12	70	63 chars with interleaved nulls	 Iam uirgo niueis locata fulcris…	encoding repair	encoding
+janus2	0	12	1	69 chars with interleaved nulls	[55] Ne uirgo redeat, marite, cura.…	encoding repair	encoding
+janus2	0	12	0	\x00	(removed)	encoding repair	encoding
+janus2	0	13	272	68 chars with interleaved nulls	 Murmur pro querimoniis reponens. …	encoding repair	encoding
+janus2	0	13	207	65 chars with interleaved nulls	 Abstergens oculos tuo ore, dulce…	encoding repair	encoding
+janus2	0	13	142	65 chars with interleaved nulls	 Et suspiria, lacrymasque tolles,…	encoding repair	encoding
+janus2	0	13	1	141 chars with interleaved nulls	[60] Et suspiria fundet, et querelas. At tu nil remoratus, e…	encoding repair	encoding
+janus2	0	13	0	\x00	(removed)	encoding repair	encoding
+janus2	0	14	263	66 chars with interleaved nulls	 Et molli quoque te toro locatum,…	encoding repair	encoding
+janus2	0	14	200	63 chars with interleaved nulls	 Membra languidulo parata somno,…	encoding repair	encoding
+janus2	0	14	137	63 chars with interleaved nulls	 Felix candida lectulus fouebit,…	encoding repair	encoding
+janus2	0	14	68	69 chars with interleaved nulls	! Ergo, membra ubi uirginis decorae…	encoding repair	encoding
+janus2	0	14	1	67 chars with interleaved nulls	[65] O felix iuuenis, puella felix…	encoding repair	encoding
+janus2	0	14	0	\x00	(removed)	encoding repair	encoding
+janus2	0	15	255	58 chars with interleaved nulls	 Motus occipies calore iusto …	encoding repair	encoding
+janus2	0	15	190	65 chars with interleaved nulls	 Mox te molliculae parare pugnae,…	encoding repair	encoding
+janus2	0	15	125	65 chars with interleaved nulls	 Mox te blandidicis parare rixis,…	encoding repair	encoding
+janus2	0	15	66	59 chars with interleaved nulls	 Supra constituet Iouem Dione;…	encoding repair	encoding
+janus2	0	15	1	65 chars with interleaved nulls	[70] Supra purpureos beata reges,…	encoding repair	encoding
+janus2	0	15	0	\x00	(removed)	encoding repair	encoding
+janus2	0	16	279	66 chars with interleaved nulls	 Repugnabit, et improbum uocabit,…	encoding repair	encoding
+janus2	0	16	210	69 chars with interleaved nulls	 Labris basia plura, plura ocellis.…	encoding repair	encoding
+janus2	0	16	147	63 chars with interleaved nulls	 Collo basia multa, multa malis,…	encoding repair	encoding
+janus2	0	16	74	73 chars with interleaved nulls	 Figens mille proteruus hic et illic,…	encoding repair	encoding
+janus2	0	16	1	73 chars with interleaved nulls	[75] Belli prospera signa non cruenti…	encoding repair	encoding
+janus2	0	16	0	\x00	(removed)	encoding repair	encoding
+janus2	0	17	338	14 chars with interleaved nulls	! pasci…	encoding repair	encoding
+janus2	0	17	283	55 chars with interleaved nulls	 Pugnet strenua, pugnet illa…	encoding repair	encoding
+janus2	0	17	219	63 chars with interleaved nulls	 O noctem ter, et amplius beatam…	encoding repair	encoding
+janus2	0	17	150	69 chars with interleaved nulls	 Propelletque manu manum proteruam.…	encoding repair	encoding
+janus2	0	17	87	63 chars with interleaved nulls	 Arcebitque manu proterua labra,…	encoding repair	encoding
+janus2	0	17	56	31 chars with interleaved nulls	» tremente uote,…	encoding repair	encoding
+janus2	0	17	1	55 chars with interleaved nulls	[80] Et dicet : « Satis est …	encoding repair	encoding
+janus2	0	17	0	\x00	(removed)	encoding repair	encoding
+janus2	0	18	271	68 chars with interleaved nulls	 Quod certat ebori nitore pectus, …	encoding repair	encoding
+janus2	0	18	70	201 chars with interleaved nulls	 Pugnando tibi duplicatus ardor Vires sufficiet nouas in arm…	encoding repair	encoding
+janus2	0	18	1	69 chars with interleaved nulls	[85] Pugnando teneri uolunt Amores.…	encoding repair	encoding
+janus2	0	18	0	\x00	(removed)	encoding repair	encoding
+janus2	0	19	290	72 chars with interleaved nulls	 Quod caelum rutilos tenebit ignes. …	encoding repair	encoding
+janus2	0	19	165	125 chars with interleaved nulls	 Saltu uolue agili manum salacem, Et tot millia iunge basior…	encoding repair	encoding
+janus2	0	19	88	77 chars with interleaved nulls	 Et quae proxima sunt et huit et illis,…	encoding repair	encoding
+janus2	0	19	1	87 chars with interleaved nulls	[90] Tune per crura tenella, perque uentrem,…	encoding repair	encoding
+janus2	0	19	0	\x00	(removed)	encoding repair	encoding
+janus2	0	20	214	134 chars with interleaved nulls	 Nec cum murmure sibili suaues, Quales dant Zephyro sonante …	encoding repair	encoding
+janus2	0	20	147	67 chars with interleaved nulls	 Et quzecunque iuuant perita uerba…	encoding repair	encoding
+janus2	0	20	74	73 chars with interleaved nulls	! Nec desint tibi blandulaeque uotes,…	encoding repair	encoding
+janus2	0	20	1	73 chars with interleaved nulls	[95] O noctem quater et quater beatam…	encoding repair	encoding
+janus2	0	20	0	\x00	(removed)	encoding repair	encoding
+janus2	0	21	264	64 chars with interleaved nulls	 Paulatim minus et minus seuera,…	encoding repair	encoding
+janus2	0	21	207	57 chars with interleaved nulls	 Et c˙co Pueri uolantis igne,…	encoding repair	encoding
+janus2	0	21	84	123 chars with interleaved nulls	 Annosus moriente spirat ore, Donec uicta potentibus sagitti…	encoding repair	encoding
+janus2	0	21	1	83 chars with interleaved nulls	[100] Frondes; quale columba, quale cycnus…	encoding repair	encoding
+janus2	0	21	0	\x00	(removed)	encoding repair	encoding
+janus2	0	22	268	70 chars with interleaved nulls	! Tune, tune oscula delicata sumes,…	encoding repair	encoding
+janus2	0	22	137	131 chars with interleaved nulls	 Collo brachia nexuosa stringens. O noctem quater, o quater …	encoding repair	encoding
+janus2	0	22	70	67 chars with interleaved nulls	 Collum in brachia nexuosa dedens,…	encoding repair	encoding
+janus2	0	22	1	69 chars with interleaved nulls	[105] Ponet purpureum toro pudorem,…	encoding repair	encoding
+janus2	0	22	0	\x00	(removed)	encoding repair	encoding
+janus2	0	23	261	60 chars with interleaved nulls	 Iampridem patulo licenter ori…	encoding repair	encoding
+janus2	0	23	200	61 chars with interleaved nulls	 Reddet delicias, et os hiulcum…	encoding repair	encoding
+janus2	0	23	131	69 chars with interleaved nulls	 Tune lusus similes, paresque uirgo…	encoding repair	encoding
+janus2	0	23	74	57 chars with interleaved nulls	 Haerebunt uario morata nexu.…	encoding repair	encoding
+janus2	0	23	1	73 chars with interleaved nulls	[110] Nullis contemerata quae rapinis…	encoding repair	encoding
+janus2	0	23	0	\x00	(removed)	encoding repair	encoding
+janus2	0	24	202	114 chars with interleaved nulls	 Dicet blanditias suauiores, Emittet digitos licentiores,…	encoding repair	encoding
+janus2	0	24	137	65 chars with interleaved nulls	 Mox Insu quoque molliore ludens,…	encoding repair	encoding
+janus2	0	24	70	67 chars with interleaved nulls	 Fragrantis cupidum beabit haustu.…	encoding repair	encoding
+janus2	0	24	1	69 chars with interleaved nulls	[115] Committens. animae libidinoso…	encoding repair	encoding
+janus2	0	24	0	\x00	(removed)	encoding repair	encoding
+janus2	1	0	265	68 chars with interleaved nulls	 Tune in uulnera grata proruendum.…	encoding repair	encoding
+janus2	1	0	200	65 chars with interleaved nulls	 Et Venus uocat, et uocat Cupido.…	encoding repair	encoding
+janus2	1	0	131	69 chars with interleaved nulls	 Tune arma expedienda, tune ad arma…	encoding repair	encoding
+janus2	1	0	1	129 chars with interleaved nulls	[120] Finget nequitiam salaciorem. O noctem nimis et nimis b…	encoding repair	encoding
+janus2	1	0	0	\x00	(removed)	encoding repair	encoding
+janus2	1	1	282	56 chars with interleaved nulls	 Nec quies lateri laborioso …	encoding repair	encoding
+janus2	1	1	215	67 chars with interleaved nulls	 Semper laeta nouo cruore, Cypris.…	encoding repair	encoding
+janus2	1	1	144	71 chars with interleaved nulls	 Non Martis soror, ast amica Martis,…	encoding repair	encoding
+janus2	1	1	1	143 chars with interleaved nulls	[125] Huc, illuc agilis feratur hasta, Quam crebro furibunda…	encoding repair	encoding
+janus2	1	1	0	\x00	(removed)	encoding repair	encoding
+janus2	1	2	265	62 chars with interleaved nulls	 Sudabit uarii liquoris undas. …	encoding repair	encoding
+janus2	1	2	194	71 chars with interleaved nulls	 Membris languidulis, madens uterque…	encoding repair	encoding
+janus2	1	2	135	59 chars with interleaved nulls	 Donec deficientibus medullis,…	encoding repair	encoding
+janus2	1	2	76	59 chars with interleaved nulls	 Donec deficiente uoce anhela,…	encoding repair	encoding
+janus2	1	2	1	75 chars with interleaved nulls	[130] Detur, mobilibus nec ulla coxis,…	encoding repair	encoding
+janus2	1	2	0	\x00	(removed)	encoding repair	encoding
+janus2	1	3	279	70 chars with interleaved nulls	 Et longo ordine blandulos nepotes,…	encoding repair	encoding
+janus2	1	3	214	65 chars with interleaved nulls	 Et breui date liberosque dulces,…	encoding repair	encoding
+janus2	1	3	145	69 chars with interleaved nulls	 Noctesque exigite impotente lusu ;…	encoding repair	encoding
+janus2	1	3	72	73 chars with interleaved nulls	! Sudate ut libet, et diesque longas,…	encoding repair	encoding
+janus2	1	3	1	71 chars with interleaved nulls	[135] O noctem nimis, o nimis beatam…	encoding repair	encoding
+janus2	1	3	0	\x00	(removed)	encoding repair	encoding
+janus2	1	4	259	62 chars with interleaved nulls	 Componet tumulo pios parentes.…	encoding repair	encoding
+janus2	1	4	190	69 chars with interleaved nulls	 Languentum tremulos fouebit artus,…	encoding repair	encoding
+janus2	1	4	129	61 chars with interleaved nulls	 Arcebit querulos toro dolores,…	encoding repair	encoding
+janus2	1	4	68	61 chars with interleaved nulls	 Olim sollicitos leuabit annos,…	encoding repair	encoding
+janus2	1	4	1	67 chars with interleaved nulls	[140] Qua uobis senii minuta turba…	encoding repair	encoding
+janus2	1	4	0	\x00	(removed)	encoding repair	encoding
+janus2	1	5	1	69 chars with interleaved nulls	[145] O felix iuuenis, puella felix…	encoding repair	encoding
+janus2	1	5	37	\x00	(removed)	encoding repair	encoding
+janus2	1	5	0	\x00	(removed)	encoding repair	encoding
+suetonius--suet.cal	0	10	536	\x07	 	encoding repair	encoding
+suetonius--suet.cal	1	2	0	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	1	3	0	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	1	5	0	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	2	0	725	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	2	0	0	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	2	3	500	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	2	7	216	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	3	4	334	\x07	 	encoding repair	encoding
+suetonius--suet.cal	3	6	0	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	4	18	344	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	4	21	136	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	5	8	0	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	6	2	1004	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	6	5	604	\x07	(removed)	encoding repair	encoding
+suetonius--suet.cal	7	0	508	\x07	(removed)	encoding repair	encoding
+gregdecretals1	48	0	3607	MosaW\x04cae	Mosaicae	context review (no edition available)	manual-review
