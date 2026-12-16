@@ -41,6 +41,8 @@ const dictionaryCache=new Map();
 // Whitaker's Words: short definitions and parses precomputed per word form (scripts/build-whitaker.py).
 async function whitaker(form){
  try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=forms[form]||[];
+  // A form the table lacks with -que/-ne/-ve on it (ultimosque): read the word without it.
+  const bare=form.match(/^(.{2,}?)(que|ne|ue)$/);if(!rows.length&&bare)return whitaker(bare[1]);
   const found=await Promise.all(rows.map(async([id,...ps])=>{const e=(await dictionaryJSON('whitaker/entries-'+Math.floor(id/4000)+'.json'))[id];return e&&{head:e[0],pos:e[1],age:e[2],senses:e[3],rank:e[4],parses:ps.map(i=>parses[i]).filter(Boolean)};}));
   // Readings are stored most likely first for each form (scripts/rank-whitaker.py).
   return found.filter(Boolean);
@@ -102,7 +104,16 @@ $('bookSearch').oninput=renderLibrary;$('eraFilter').onchange=renderLibrary;for(
 $('previous').onclick=()=>{if(page>0){halt();page--;renderPage();}};$('next').onclick=()=>{if(page<data.pages.length-1){halt();page++;renderPage();}};
 $('barPrevious').onclick=()=>$('previous').click();$('barNext').onclick=()=>$('next').click();
 $('tocButton').onclick=()=>{if(!data)return;$('tocList').replaceChildren();for(let i=0;i<data.pages.length;i++){const b=el('button',String(i+1));b.setAttribute('aria-current',String(i===page));b.onclick=()=>{halt();page=i;renderPage();$('tocDialog').close();};const excerpt=data.pages[i].join(' ').replace(/\s+/g,' ').slice(0,95);const label=data.labels?.[i];b.textContent=label||'Passage '+(i+1);if(label)b.append(el('span',' · '+(i+1),'toc-number'));b.append(el('small',excerpt+'…'));$('tocList').append(b);}show('tocDialog');$('tocList').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});};
-function selectWord(w){document.querySelectorAll('.word.selected').forEach(n=>n.classList.remove('selected'));w.classList.add('selected');const [form,...alternates]=lookupForms(w.textContent);lookup(form,{sentence:sentenceAround(w),paragraph:+w.closest('p')?.dataset.paragraph||0},alternates);
+// A word split across two lines with a hyphen (ulti-/mosque, u-/xorius, Martial's printed hyphenation): the two halves.
+function splitPair(w){const line=w.closest('.verse-line');if(!line)return null;const ws=line.querySelectorAll('.word');
+ if(w===ws[ws.length-1]&&line.textContent.trimEnd().endsWith(w.textContent+'-')){const next=line.nextElementSibling,n=next?.querySelector('.word');if(n&&next.textContent.trimStart().startsWith(n.textContent)&&/^\p{Ll}/u.test(n.textContent))return [w,n];}
+ if(w===ws[0]&&line.textContent.trimStart().startsWith(w.textContent)&&/^\p{Ll}/u.test(w.textContent)){const prev=line.previousElementSibling,pw=prev?.querySelectorAll('.word');const p=pw?.[pw.length-1];if(p&&prev.textContent.trimEnd().endsWith(p.textContent+'-'))return [p,w];}
+ return null;}
+// Join the halves when the whole is a known word; otherwise the hyphen was a dash.
+async function lookupTapped(w,context){const [form,...alternates]=lookupForms(w.textContent);const pair=splitPair(w);
+ if(pair){const [a,b]=pair.map(x=>lookupForms(x.textContent)[0]);const whole=normalize(a+b),stem=whole.replace(/(que|ne|ve|ue)$/,'');if((await whitaker(whole)).length||(stem!==whole&&(await whitaker(stem)).length)){pair.forEach(x=>x.classList.add('selected'));return lookup(a+b,context,[form,...alternates]);}}
+ return lookup(form,context,alternates);}
+function selectWord(w){document.querySelectorAll('.word.selected').forEach(n=>n.classList.remove('selected'));w.classList.add('selected');lookupTapped(w,{sentence:sentenceAround(w),paragraph:+w.closest('p')?.dataset.paragraph||0});
  // Keep the tapped line visible above the half-height sheet on phones.
  if(phoneSheet())requestAnimationFrame(()=>{const top=$('wordDialog').getBoundingClientRect().top,r=w.getBoundingClientRect(),bar=$('topbar')?.getBoundingClientRect().bottom||70;const dy=r.bottom>top-16?r.bottom-(top-16-r.height):r.top<bar+8?r.top-(bar+24):0;if(dy){holdTaps(dy);scrollBy({top:dy,behavior:'smooth'});}});}
 // While the page slides to clear the sheet, words move under the finger: a tap then would open the wrong word.
