@@ -27,7 +27,7 @@ function renderPage(anchor=0){
  const frag=document.createDocumentFragment();data.pages[page].forEach((text,i)=>{const p=el('p');p.dataset.paragraph=i;
  // Verse lines become blocks with a hanging indent, so a wrapped line never looks like a new verse.
  const verse=text.includes('\n');for(const line of verse?text.split('\n'):[text]){const holder=verse?el('span',undefined,'verse-line'):p;
- for(const part of line.split(WORD)){if(/\p{L}/u.test(part)){const w=el('span',part,'word');w.tabIndex=-1;w.setAttribute('role','button');w.setAttribute('aria-label','Look up '+lookupForms(part)[0]);holder.append(w);}else if(part)holder.append(document.createTextNode(part));}if(verse)p.append(holder);}frag.append(p);});$('passage').replaceChildren(frag);
+ for(const part of line.split(WORD)){if(/\p{L}/u.test(part)&&!SECTION_MARK.test(part)){const w=el('span',part,'word');w.tabIndex=-1;w.setAttribute('role','button');w.setAttribute('aria-label','Look up '+lookupForms(part)[0]);holder.append(w);}else if(part)holder.append(document.createTextNode(part));}if(verse)p.append(holder);}frag.append(p);});$('passage').replaceChildren(frag);
  $('sourceNote').replaceChildren();if(book.source){$('sourceNote').append('Source: ');const a=el('a',book.collection||'The Latin Library');a.href=book.source;a.target='_blank';a.rel='noopener';$('sourceNote').append(a);if(book.editionDescription)$('sourceNote').append(' · '+book.editionDescription);}else $('sourceNote').textContent='Personal text · stored on this device';
  requestAnimationFrame(()=>{if(anchor>0)$('passage').children[Math.min(anchor,$('passage').children.length-1)]?.scrollIntoView({block:'start'});else window.scrollTo(0,0);});
  $('passage').querySelector('.word')?.setAttribute('tabindex','0');$('barPrevious').disabled=page===0;$('barNext').disabled=page===data.pages.length-1;remember(anchor);document.dispatchEvent(new CustomEvent('lectio:page'));
@@ -47,6 +47,10 @@ function spellings(f){const out=new Set();for(const [a,b] of PREFIX){if(f.starts
  const m=f.match(/^(.+[aeo])(ram|ras|rat|ramus|ratis|rant|rim|ris|rit|rimus|ritis|rint|runt|ro|ris|rit)$/);if(m)out.add(m[1]+'ue'+m[2]);
  const n=f.match(/^(.+[aeo])(sse|ssem|sses|sset|ssemus|ssetis|ssent|sti|stis)$/);if(n)out.add(n[1]+'ui'+n[2]);
  out.delete(f);return [...out];}
+// Chapter numbers printed in brackets ([I], [XIV]) are references, not words: tapping [I] used to show eo, ire.
+const SECTION_MARK=/^\[[IVXLCDM]+\]$/;
+// The value of a Roman numeral (XII → 12, xiiii → 14, uii → 7), or 0 if the word isn't one.
+function romanValue(word){const w=word.toUpperCase().replace(/U/g,'V');if(!/^[IVXLCDM]+$/.test(w))return 0;const v={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let n=0;for(let i=0;i<w.length;i++){const a=v[w[i]],b=v[w[i+1]]||0;n+=a<b?-a:a;}return n>0?n:0;}
 const SPELLED_OUT={memento:[['memini'],'imperative'],mementote:[['memini'],'imperative, plural'],huiusmodi:[['huius','modi']]};
 async function whitaker(form,variant=false){
  try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=own(forms,form)||[];
@@ -90,7 +94,7 @@ async function lookup(word,context=null,alternates=[]){
   const results=await Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]})));if(turn!==lookupToken)return;
   if(!results.length&&!short.length&&alternates.length)return lookup(alternates[0],context,alternates.slice(1));
   if(short.length)$('definitions').append(whitakerBlock(short));document.dispatchEvent(new CustomEvent('lectio:meaning',{detail:{word,meaning:short[0]?{head:short[0].head,pos:short[0].pos,senses:short[0].senses}:null}}));
-  $('lookupStatus').textContent=results.length?`${results.length} possible headword${results.length===1?'':'s'}. These are candidates, not contextual parses.`:'No match in the supplied dictionary and word-form data. Try an edited headword.';if(!results.length&&!short.length)$('lookupStatus').classList.add('problem');
+  $('lookupStatus').textContent=results.length?`${results.length} possible headword${results.length===1?'':'s'}. These are candidates, not contextual parses.`:'No match in the supplied dictionary and word-form data. Try an edited headword.';const numeral=!results.length&&!short.length&&romanValue(word);if(numeral){$('lookupStatus').textContent='';$('definitions').append(el('p',`Roman numeral · ${numeral.toLocaleString()}`,'numeral-value'));}else if(!results.length&&!short.length)$('lookupStatus').classList.add('problem');
   for(const {head,entry} of results){
    if(!entry)continue;const d=el('section',undefined,'definition');
    const title=el('h3',entry.title_orthography||head);d.append(title);
