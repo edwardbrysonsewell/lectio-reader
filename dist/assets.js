@@ -22,9 +22,19 @@ export async function checked(response,item){
 }
 export async function asset(path,{verify=false}={}){
  const m=await manifest(),item=m.files.find(x=>x.path===path);if(!item)throw Error('Unknown asset: '+path);
- const cache=await caches.open(CACHE),url=assetURL(path);let r=await cache.match(url);
- if(r){try{if(verify||r.headers.get('x-lectio-sha')!==item.sha256){r=await checked(r,item);await cache.put(url,r.clone());}return r;}catch{await cache.delete(url);}}
- try{r=await checked(await fetch(url),item);}catch(e){throw Error('File not saved or unavailable: '+path+'. '+e.message);}
+ const cache=await caches.open(CACHE),url=assetURL(path),old=await cache.match(url);
+ if(old&&old.headers.get('x-lectio-sha')===item.sha256){
+  if(!verify)return old;
+  try{const r=await checked(old,item);await cache.put(url,r.clone());return r;}catch{await cache.delete(url);}
+ }
+ // The saved copy is missing or from an earlier release. The query string gets past the service
+ // worker's saved copy, so the new file really comes from the network.
+ let r;try{r=await checked(await fetch(url+'?v='+item.sha256.slice(0,12)),item);}
+ catch(e){
+  // Offline after an update: keep reading the earlier copy until the new one can be fetched.
+  if(old&&!verify&&old.headers.get('x-lectio-sha')!==item.sha256)return old;
+  throw Error('File not saved or unavailable: '+path+'. '+e.message);
+ }
  try{await cache.put(url,r.clone());}catch(e){throw Error('Could not save '+path+'. Device storage may be full. '+e.message);}
  return r;
 }
