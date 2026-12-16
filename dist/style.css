@@ -95,3 +95,17 @@ kbd{font:12px/1 -apple-system,sans-serif;display:inline-block;min-width:24px;tex
 /* Toasts sit above the word sheet instead of over the definition. */
 @media(max-width:999px){body.sheet-open #toast{bottom:calc(46dvh + 24px)}}
 @media(max-width:999px) and (orientation:landscape) and (max-height:520px){body.sheet-open #toast{bottom:24px;left:25%}}
+
+/* Forcellini articles in the word panel (only when added on this device). */
+.forcellini{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.forcellini details{border-bottom:1px solid var(--line);padding:8px 0}
+.forcellini summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:32px;list-style:none}
+.forcellini summary::-webkit-details-marker{display:none}
+.forcellini summary::before{content:'▸';color:var(--muted);width:1em}.forcellini details[open]>summary::before{content:'▾'}
+.fo-clamp{max-height:16em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.fo-more{margin:4px 0 6px}.fo-jump{display:block;margin:0 0 10px;text-align:left;font-size:15px}
+.fo-head{font:20px Georgia,serif}.fo-page{font-size:13px;color:var(--muted)}
+.fo-body{font:16px/1.55 Georgia,serif;margin:8px 0;overflow-wrap:anywhere}
+.fo-break{display:block;height:6px}.fo-major{height:12px}
+.fo-xref{color:var(--accent);text-decoration:underline dotted;cursor:pointer}
+.forcellini-setting{margin-top:18px}

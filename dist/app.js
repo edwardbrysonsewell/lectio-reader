@@ -1,6 +1,7 @@
 import {renderLibrary as renderGroupedLibrary,describe} from './library.mjs';
 import {setupReaderControls} from './reader-controls.js';
 import {json,asset,manifest,inventory} from './assets.js';
+import {forcelliniStatus,importForcellini,removeForcellini,forcelliniEntries,forcelliniHTML} from './forcellini.mjs';
 import {normalize,candidates,flatten,shardFor,entryLabel,WORD,lookupForms,lemmaKey,own} from './engine.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const safeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}};
@@ -109,9 +110,26 @@ async function lookup(word,context=null,alternates=[]){
    const note=el('p','Lewis & Short · supplied Perseus digitization','entry-source');d.append(note);
    $('definitions').append(d);
   }
+  // Forcellini, if it has been added on this device: the same headwords, in the same order.
+  const fo=await forcelliniEntries([...commonReadings(short).map(w=>headKey(w.head)),...results.map(r=>lemmaKey(r.head)),...(results.length||short.length?[]:[word])]).catch(()=>null);
+  if(fo?.length&&turn===lookupToken){const box=el('section',undefined,'forcellini');box.id='forcelliniSection';box.append(el('p','FORCELLINI','eyebrow'));
+   fo.forEach((e,i)=>{const d=el('details');const sum=el('summary');sum.append(el('span',e.h,'fo-head'));if(e.p)sum.append(el('span',e.p,'fo-page'));const body=el('div',undefined,'fo-article');body.append(forcelliniHTML(e.html));d.append(sum,body);
+    if(i===0){d.open=true;if(e.html.length>1800){body.classList.add('fo-clamp');const more=el('button','Show whole article','quiet fo-more');more.onclick=()=>{body.classList.remove('fo-clamp');more.remove();};d.append(more);}}box.append(d);});
+   $('definitions').append(box);
+   // A link near the top, since Lewis & Short can be long.
+   const jump=el('button',`Forcellini: ${fo.map(e=>e.h).join(', ')} ↓`,'quiet fo-jump');jump.onclick=()=>box.scrollIntoView({behavior:'smooth',block:'start'});$('definitions').prepend(jump);}
  }catch(e){if(turn===lookupToken){$('lookupStatus').textContent=e.message;$('lookupStatus').classList.add('problem');}}
 }
 function fail(e){console.error(e);toast(e.message||String(e));}
+// Forcellini is added from a private file (never on the public site) and kept on this device.
+async function showForcellini(){const h=await forcelliniStatus();$('forcelliniStatus').textContent=h?`On this device: ${h.entries.toLocaleString()} headwords. Shown under Lewis & Short when you tap a word.`:'Not on this device. Add the Forcellini file to see its articles when you tap a word.';$('forcelliniAdd').textContent=h?'Replace…':'Add Forcellini…';$('forcelliniRemove').hidden=!h;}
+$('forcelliniAdd').onclick=()=>$('forcelliniFile').click();
+$('forcelliniFile').onchange=async()=>{const f=$('forcelliniFile').files[0];$('forcelliniFile').value='';if(!f)return;const btn=$('forcelliniAdd');btn.disabled=true;
+ try{const h=await importForcellini(f,(n,total)=>{$('forcelliniStatus').textContent=`Adding… ${Math.floor(n*100/total)}%`;});toast(`Forcellini added: ${h.entries.toLocaleString()} headwords.`);}
+ catch(e){toast('Forcellini was not added. '+(e.message||e));}finally{btn.disabled=false;showForcellini();}};
+$('forcelliniRemove').onclick=async()=>{await removeForcellini();toast('Forcellini removed from this device.');showForcellini();};
+$('definitions').addEventListener('click',e=>{const x=e.target.closest('.fo-xref');if(x?.dataset.word){e.preventDefault();lookup(x.dataset.word.toLowerCase());}});
+showForcellini();
 async function stats(){const s=await inventory();$('offlineStats').textContent=`${s.count.toLocaleString()} / ${s.total.toLocaleString()} files saved · ${(s.bytes/1e6).toFixed(1)} / ${(s.totalBytes/1e6).toFixed(1)} MB`;$('downloadProgress').value=s.bytes/s.totalBytes*100;return s;}
 async function download(core=false,verify=false){
  if(downloadRunning)return;downloadRunning=true;pause=false;$('cancelDownload').hidden=false;for(const id of ['downloadAll','downloadCore','verifyOffline'])$(id).disabled=true;

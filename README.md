@@ -27,3 +27,9 @@ The raw archives live in `sources/` (not in Git; copies of the originals preserv
 ## Sources and limits
 
 See `dist/licenses/ATTRIBUTIONS.txt` and the included dataset licenses. Source selections, fragments, and digitization errors may remain. The dictionary presents possible headwords rather than contextual grammatical analyses. No speech synthesis is included.
+
+## Forcellini (private, per device)
+
+Forcellini is never published with the app. `python3 scripts/build-forcellini.py` writes a private file to
+`work/forcellini/` (ignored by git) from the local Forcellini edition database. On each device, Settings →
+Forcellini → Add Forcellini… imports it into the device's own storage; its articles then appear under Lewis & Short.
