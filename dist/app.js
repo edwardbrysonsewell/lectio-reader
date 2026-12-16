@@ -1,7 +1,7 @@
 import {renderLibrary as renderGroupedLibrary,describe} from './library.mjs';
 import {setupReaderControls} from './reader-controls.js';
 import {json,asset,manifest,inventory} from './assets.js';
-import {normalize,candidates,flatten,shardFor,entryLabel,WORD,lookupForms,lemmaKey} from './engine.mjs';
+import {normalize,candidates,flatten,shardFor,entryLabel,WORD,lookupForms,lemmaKey,own} from './engine.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const safeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{toast('Reading place could not be saved. Storage is unavailable.');}};
@@ -40,7 +40,7 @@ async function openBook(id){
 const dictionaryCache=new Map();
 // Whitaker's Words: short definitions and parses precomputed per word form (scripts/build-whitaker.py).
 async function whitaker(form){
- try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=forms[form]||[];
+ try{const [forms,parses]=await Promise.all([dictionaryJSON('whitaker/forms/'+shardFor(form)+'.json'),dictionaryJSON('whitaker/parses.json')]);const rows=own(forms,form)||[];
   // A form the table lacks with -que/-ne/-ve on it (ultimosque): read the word without it.
   const bare=form.match(/^(.{2,}?)(que|ne|ue)$/);if(!rows.length&&bare)return whitaker(bare[1]);
   const found=await Promise.all(rows.map(async([id,...ps])=>{const e=(await dictionaryJSON('whitaker/entries-'+Math.floor(id/4000)+'.json'))[id];return e&&{head:e[0],pos:e[1],age:e[2],senses:e[3],rank:e[4],parses:ps.map(i=>parses[i]).filter(Boolean)};}));
@@ -69,7 +69,7 @@ async function lookup(word,context=null,alternates=[]){
  const turn=++lookupToken;const dlg=$('wordDialog');dlg.dataset.mode=!word||(dlg.open&&dlg.dataset.mode==='search')?'search':'tap';$('lookupStatus').classList.remove('problem');$('selectedWord').textContent=word;$('lookupInput').value=word;$('definitions').replaceChildren();$('lookupStatus').textContent='Looking up…';show('wordDialog');$('wordDialog').scrollTop=0;document.dispatchEvent(new CustomEvent('lectio:lookup',{detail:{word,context}}));if(!word){$('lookupStatus').textContent='Enter a Latin word or headword. Macrons and u/v variants are accepted.';return;}
  try{indexPromise??=json('dictionary/index.json').catch(e=>{indexPromise=null;throw e;});const form=normalize(word);const [idx,morph,short]=await Promise.all([indexPromise,dictionaryJSON('morphology/'+shardFor(form)+'.json'),whitaker(form)]);const rows=candidates(word,idx,morph);
   // The word-form table misses or mislabels some common forms (omnes, multos, suum); Whitaker's usual headwords fill the gap.
-  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of idx[lemmaKey(w.head.split(/[, ]/)[0])]||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
+  const seen=new Set(rows.map(r=>r[1]));for(const w of commonReadings(short))for(const row of own(idx,lemmaKey(w.head.split(/[, ]/)[0]))||[])if(!seen.has(row[1])){seen.add(row[1]);rows.push(row);}
   // Lewis & Short entries follow the order of Whitaker's readings (most likely first); the rest keep their order.
   const place=new Map();short.forEach((w,i)=>{const k=lemmaKey(w.head.split(/[, ]/)[0]);if(!place.has(k))place.set(k,i);});rows.sort((a,b)=>(place.get(lemmaKey(a[2]))??1e9)-(place.get(lemmaKey(b[2]))??1e9));
   const results=await Promise.all(rows.map(async([shard,id,head])=>({head,entry:(await dictionaryJSON('dictionary/'+shard+'.json'))[id]})));if(turn!==lookupToken)return;
@@ -79,7 +79,7 @@ async function lookup(word,context=null,alternates=[]){
   for(const {head,entry} of results){
    if(!entry)continue;const d=el('section',undefined,'definition');
    const title=el('h3',entry.title_orthography||head);d.append(title);
-   const direct=(idx[normalize(word)]||[]).some(row=>row[2]===head);d.append(el('p',direct?'Headword match':'Possible inflected-form or enclitic match','match-label'));const label=entryLabel(entry);if(label)d.append(el('p',label,'entry-label'));
+   const direct=(own(idx,normalize(word))||[]).some(row=>row[2]===head);d.append(el('p',direct?'Headword match':'Possible inflected-form or enclitic match','match-label'));const label=entryLabel(entry);if(label)d.append(el('p',label,'entry-label'));
    const forms=[entry.title_genitive,entry.title_infinitive].filter(Boolean);if(forms.length)d.append(el('p',forms.join(' · '),'entry-forms'));
    if(entry.main_notes)d.append(el('p',entry.main_notes,'entry-notes'));
    for(const sense of flatten(entry.senses))d.append(el('p',sense));
